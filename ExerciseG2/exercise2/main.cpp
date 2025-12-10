@@ -129,6 +129,9 @@ int main() try
 	OGL_CHECKPOINT_ALWAYS();
 
 	// TODO: global GL setup goes here
+	glEnable(GL_FRAMEBUFFER_SRGB);
+	glEnable(GL_CULL_FACE);
+	glClearColor(0.2f, 0.2f, 0.2f, 0.0f);
 
 	OGL_CHECKPOINT_ALWAYS();
 
@@ -151,6 +154,62 @@ int main() try
 
 	// Create vertex buffers and VAO
 	//TODO: create VBOs and VAO
+
+	static float const kPositions[] = {
+		0.f, 0.8f,
+		-0.7f, -0.8f,
+		0.7f, -0.8f
+	};
+
+	GLuint positionVBO = 0;
+	glGenBuffers(1, &positionVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, positionVBO);
+	glBufferData(GL_ARRAY_BUFFER,sizeof(kPositions),kPositions,GL_STATIC_DRAW);
+
+	static float const kColours[] = {
+		1.f, 1.f, 0.f,
+		1.f, 0.f, 1.f,
+		0.f, 1.f, 1.f
+	};
+
+	GLuint colorVBO = 0;
+	glGenBuffers(1, &colorVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, colorVBO);
+	glBufferData(GL_ARRAY_BUFFER,sizeof(kColours),kColours,GL_STATIC_DRAW);
+
+	GLuint vao = 0;
+	glGenVertexArrays(1, &vao);
+	glBindVertexArray(vao);
+
+	glBindBuffer(GL_ARRAY_BUFFER, positionVBO);
+	glVertexAttribPointer(
+		0,
+		2, GL_FLOAT, GL_FALSE,
+		0,
+		0
+	);
+	glEnableVertexAttribArray(0);
+
+	glBindBuffer(GL_ARRAY_BUFFER, colorVBO);
+	glVertexAttribPointer(
+		1,
+		3, GL_FLOAT, GL_FALSE,
+		0,
+		0
+	);
+	glEnableVertexAttribArray(1);
+
+	// reset state
+	glBindVertexArray(0);
+	glBindBuffer(GL_ARRAY_BUFFER,0);
+
+	// clean up buffers
+	glDeleteBuffers(1, &colorVBO);
+	glDeleteBuffers(1, &positionVBO);
+
+
+
+
 
 	// Animation state
 	auto last = Clock::now();
@@ -196,6 +255,17 @@ int main() try
 		OGL_CHECKPOINT_DEBUG();
 
 		//TODO: draw frame
+		glClear( GL_COLOR_BUFFER_BIT );
+		glUseProgram( prog.programId() );
+		static float const baseColor[] = { 0.2f, 1.f, 1.f };
+		glUniform3fv( 0, 1, baseColor);
+
+		glBindVertexArray( vao );
+		glDrawArrays( GL_TRIANGLES, 0, 3);
+
+		glBindVertexArray( 0 );
+		glUseProgram( 0 );
+
 
 		OGL_CHECKPOINT_DEBUG();
 
